@@ -9,8 +9,8 @@
   {%- if rule.oif is defined and rule.oifname is defined -%}{{- DUMMY | mandatory("Using both oif and oifname not allowed!") -}}{%- endif -%}
   {%- if rule.iif     is defined -%}iif {{ rule.iif }} {% endif -%}
   {%- if rule.oif     is defined -%}oif {{ rule.oif }} {% endif -%}
-  {%- if rule.iifname is defined -%}iifname {{ rule.iifname }} {% endif -%}
-  {%- if rule.oifname is defined -%}oifname {{ rule.oifname }} {% endif -%}
+  {%- if rule.iifname is defined -%}iifname {{ rule.iifname if rule.iifname is string else '{ "' ~ rule.iifname | join('", "') ~ '" }' }} {% endif -%}
+  {%- if rule.oifname is defined -%}oifname {{ rule.oifname if rule.oifname is string else '{ "' ~ rule.oifname | join('", "') ~ '" }' }} {% endif -%}
   {%- if rule.source  is defined and rule.ipset is defined -%}{{- DUMMY | mandatory("Using both source and ipset not allowed!") -}}{%- endif -%}
   {%- if rule.source  is defined -%}ip saddr {{ rule.source }} {% endif -%}
   {%- if rule.dest    is defined -%}ip daddr {{ rule.dest }} {% endif -%}
