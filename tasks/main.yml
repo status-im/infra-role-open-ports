@@ -8,6 +8,7 @@
     state: 'directory'
 
 - name: 'Enable ports in nftables'
+  register: open_ports_rules
   template:
     src:  'rules.nft'
     dest: '/etc/nft.conf.d/services/{{ service.key }}.nft'
@@ -21,7 +22,24 @@
   command: |
     nft --check --file /etc/nftables.conf
 
+# TEMP: The nftables config starts with 'flush ruleset', which on Ubuntu 26.04
+# also deletes the chains Docker manages through iptables-nft. Reload only when
+# rules changed and let Docker recreate its chains. See infra-nimbus#312.
 - name: Reload nftables
+  when: open_ports_rules is changed
   service:
     name:  'nftables'
     state: 'reloaded'
+
+- name: Check if Docker is running
+  when: open_ports_rules is changed
+  command: systemctl is-active docker
+  register: open_ports_docker
+  changed_when: false
+  failed_when: false
+
+- name: Restart Docker to recreate its firewall chains
+  when: open_ports_rules is changed and open_ports_docker.rc == 0
+  service:
+    name:  'docker'
+    state: 'restarted'
